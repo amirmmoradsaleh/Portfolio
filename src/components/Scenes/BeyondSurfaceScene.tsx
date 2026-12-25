@@ -123,7 +123,7 @@ export function BeyondSurfaceScene() {
           observer.disconnect();
         }
       },
-      { rootMargin: '600px' }
+      { rootMargin: '1400px' }
     );
     observer.observe(stage);
 
@@ -136,6 +136,10 @@ export function BeyondSurfaceScene() {
       const labelRows = Array.from(sceneEl.querySelectorAll<HTMLElement>('[data-layer-row]'));
       const phaseObj = { spread: 0 };
 
+      const syncSpread = () => {
+        spreadRef.current = phaseObj.spread;
+      };
+
       tl.fromTo(
         phaseObj,
         { spread: 0 },
@@ -144,22 +148,22 @@ export function BeyondSurfaceScene() {
           duration: duration * 0.36,
           ease: 'power2.inOut',
           immediateRender: false,
-          onUpdate: () => {
-            spreadRef.current = phaseObj.spread;
-          },
+          onUpdate: syncSpread,
         },
         duration * 0.08
       )
-        .to(phaseObj, { spread: 1, duration: duration * 0.2 }, duration * 0.44)
+        .to(
+          phaseObj,
+          { spread: 1, duration: duration * 0.2, onUpdate: syncSpread },
+          duration * 0.44
+        )
         .to(
           phaseObj,
           {
             spread: 0,
             duration: duration * 0.3,
             ease: 'power2.inOut',
-            onUpdate: () => {
-              spreadRef.current = phaseObj.spread;
-            },
+            onUpdate: syncSpread,
           },
           duration * 0.64
         );
@@ -393,17 +397,23 @@ export function BeyondSurfaceScene() {
 
         let dragging = false;
         let lastX = 0;
+        let lastY = 0;
         let targetYaw = 0;
         let smoothYaw = 0;
 
         const onDown = (e: PointerEvent) => {
           dragging = true;
           lastX = e.clientX;
+          lastY = e.clientY;
         };
         const onMove = (e: PointerEvent) => {
           if (!dragging) return;
           const dx = e.clientX - lastX;
+          const dy = e.clientY - lastY;
           lastX = e.clientX;
+          lastY = e.clientY;
+          // Let vertical touch swipes scroll the page uninterrupted
+          if (e.pointerType === 'touch' && Math.abs(dy) >= Math.abs(dx)) return;
           targetYaw += dx * 0.008;
         };
         const onUp = () => {
@@ -413,6 +423,7 @@ export function BeyondSurfaceScene() {
         container.addEventListener('pointerdown', onDown);
         window.addEventListener('pointermove', onMove, { passive: true });
         window.addEventListener('pointerup', onUp);
+        window.addEventListener('pointercancel', onUp);
 
         const onResize = () => {
           const w = container.clientWidth || 1;
@@ -422,14 +433,10 @@ export function BeyondSurfaceScene() {
         };
         window.addEventListener('resize', onResize);
 
-        let isInView = true;
-        const viewObserver = new IntersectionObserver(
-          (entries) => {
-            isInView = entries.some((e) => e.isIntersecting);
-          },
-          { rootMargin: '120px' }
-        );
-        viewObserver.observe(stage);
+        const resizeObserver = new ResizeObserver(() => {
+          onResize();
+        });
+        resizeObserver.observe(container);
 
         // Pre-allocate perimeter points & scratch vector for zero-GC 3D->2D callout projection
         const slabHalf = 1.275 + 0.018;
@@ -561,7 +568,7 @@ export function BeyondSurfaceScene() {
         };
 
         let frameId = 0;
-        let smoothSpread = 0;
+        let smoothSpread = spreadRef.current;
         const startTime = performance.now();
         let lastTime = startTime;
 
@@ -571,10 +578,17 @@ export function BeyondSurfaceScene() {
           const delta = Math.min((now - lastTime) / 1000, 0.05);
           lastTime = now;
 
-          if (isInView && !document.hidden) {
+          // Live bounding-box check stays 100% accurate inside sticky + Lenis mobile containers
+          const rect = stage.getBoundingClientRect();
+          const isVisible =
+            !document.hidden &&
+            rect.bottom > -200 &&
+            rect.top < (window.innerHeight || 900) + 200;
+
+          if (isVisible) {
             const elapsed = (now - startTime) / 1000;
-            smoothSpread = THREE.MathUtils.damp(smoothSpread, spreadRef.current, 6.4, delta);
-            smoothYaw = THREE.MathUtils.damp(smoothYaw, targetYaw, 5.2, delta);
+            smoothSpread = THREE.MathUtils.damp(smoothSpread, spreadRef.current, 10.5, delta);
+            smoothYaw = THREE.MathUtils.damp(smoothYaw, targetYaw, 6.2, delta);
 
             const gap = THREE.MathUtils.lerp(0.18, 0.72, smoothSpread);
             layerMeshes.forEach((layer, idx) => {
@@ -598,25 +612,26 @@ export function BeyondSurfaceScene() {
           }
 
           if (isSoftwareGl) {
-            frameId = window.setTimeout(() => tick(performance.now()), 90);
+            frameId = window.setTimeout(() => tick(performance.now()), 36);
           } else {
             frameId = requestAnimationFrame(tick);
           }
         };
 
-        // Initial synchronous frame before marking ready
+        // Initial synchronous frame synced to current scroll progress before marking ready
         renderer.render(scene, camera);
-        updateCallouts(0);
+        updateCallouts(smoothSpread);
         setWebglReady(true);
         tick(performance.now());
 
         cleanup = () => {
-          viewObserver.disconnect();
+          resizeObserver.disconnect();
           cancelAnimationFrame(frameId);
           clearTimeout(frameId);
           container.removeEventListener('pointerdown', onDown);
           window.removeEventListener('pointermove', onMove);
           window.removeEventListener('pointerup', onUp);
+          window.removeEventListener('pointercancel', onUp);
           window.removeEventListener('resize', onResize);
 
           slabGeo.dispose();

@@ -90,6 +90,7 @@ export function HorizontalExperience({
   const stRef = useRef<ScrollTrigger | null>(null);
   const mobileTriggersRef = useRef<Map<string, ScrollTrigger>>(new Map());
   const lenisRef = useRef<Lenis | null>(null);
+  const isProgrammaticScrollRef = useRef(false);
 
   const localProgressRef = useRef(0);
   const localVelocityRef = useRef(0);
@@ -199,14 +200,31 @@ export function HorizontalExperience({
     }
 
     const lenis = new Lenis({
-      lerp: 0.08,
+      lerp: 0.085,
       smoothWheel: true,
-      wheelMultiplier: 0.65,
+      wheelMultiplier: 0.55,
       syncTouch: true,
-      syncTouchLerp: 0.075,
-      touchInertiaExponent: 1.35,
-      touchMultiplier: 0.62,
+      syncTouchLerp: 0.08,
+      touchInertiaExponent: 1.08,
+      touchMultiplier: 0.52,
       overscroll: false,
+      virtualScroll: (data) => {
+        isProgrammaticScrollRef.current = false;
+        const vh = window.innerHeight || 720;
+        const maxDelta = Math.max(54, Math.min(88, vh * 0.11));
+        if (Math.abs(data.deltaY) > maxDelta) {
+          data.deltaY = Math.sign(data.deltaY) * maxDelta;
+        }
+        const currentLenis = lenisRef.current;
+        if (currentLenis) {
+          const lead = currentLenis.targetScroll - currentLenis.animatedScroll;
+          const sameDir = (data.deltaY > 0 && lead > 0) || (data.deltaY < 0 && lead < 0);
+          if (sameDir && Math.abs(lead) >= vh * 0.42) {
+            return false;
+          }
+        }
+        return true;
+      },
     });
 
     lenisRef.current = lenis;
@@ -214,12 +232,27 @@ export function HorizontalExperience({
     const onLenisScroll = (e: { scroll: number; limit: number; velocity: number }) => {
       ScrollTrigger.update();
       scrollProgressRef.current = e.limit > 0 ? Math.max(0, Math.min(1, e.scroll / e.limit)) : 0;
-      scrollVelocityRef.current = e.velocity / 32;
+      scrollVelocityRef.current = Math.max(-1.5, Math.min(1.5, e.velocity / 32));
     };
 
     lenis.on('scroll', onLenisScroll);
 
     const onTick = (time: number) => {
+      // Hard brake against unbounded momentum bursts (e.g. rapid consecutive flicks / wheel spins)
+      if (!isProgrammaticScrollRef.current) {
+        const vh = window.innerHeight || 720;
+        const maxLead = vh * 0.46;
+        const lead = lenis.targetScroll - lenis.animatedScroll;
+        if (Math.abs(lead) > maxLead) {
+          const clampedTarget = Math.max(
+            0,
+            Math.min(lenis.limit, lenis.animatedScroll + Math.sign(lead) * maxLead)
+          );
+          lenis.scrollTo(clampedTarget, { lerp: 0.085, programmatic: false });
+        }
+      } else if (Math.abs(lenis.targetScroll - lenis.animatedScroll) < 4) {
+        isProgrammaticScrollRef.current = false;
+      }
       lenis.raf(time * 1000);
     };
 
@@ -227,6 +260,7 @@ export function HorizontalExperience({
     gsap.ticker.lagSmoothing(0);
 
     return () => {
+      isProgrammaticScrollRef.current = false;
       gsap.ticker.remove(onTick);
       lenis.off('scroll', onLenisScroll);
       lenis.destroy();
@@ -359,7 +393,6 @@ export function HorizontalExperience({
               start: 'top 95%',
               end: 'top 12%',
               scrub: true,
-              fastScrollEnd: true,
               animation: pTl,
               invalidateOnRefresh: true,
             });
@@ -378,14 +411,13 @@ export function HorizontalExperience({
             }
             createdTimelines.push(tl);
 
-            // scrub: true avoids double-lerping on top of Lenis so animations stay silky & finish before unpinning
+            // scrub: true keeps timelines 1:1 with Lenis smoothing so scenes never skip past mid-animation
             const st = ScrollTrigger.create({
               id: `mobile-sticky-${scene.config.id}`,
               trigger: scene.element,
               start: 'top top',
               end: 'bottom bottom',
               scrub: true,
-              fastScrollEnd: true,
               animation: tl,
               invalidateOnRefresh: true,
               onToggle: (self) => {
@@ -617,6 +649,7 @@ export function HorizontalExperience({
         const clamped = Math.max(0, Math.min(1, pinSubProgress));
         const targetY = mobileSt.start + clamped * (mobileSt.end - mobileSt.start);
         if (lenisRef.current) {
+          isProgrammaticScrollRef.current = true;
           lenisRef.current.scrollTo(targetY, { duration: 1.05 });
         } else {
           window.scrollTo({ top: targetY, behavior: 'smooth' });
@@ -628,6 +661,7 @@ export function HorizontalExperience({
       const el = trackRef.current?.querySelector<HTMLElement>(`[data-scene-id="${sceneId}"]`);
       if (el) {
         if (lenisRef.current && !isReducedMotion) {
+          isProgrammaticScrollRef.current = true;
           lenisRef.current.scrollTo(el, { duration: 1.05 });
         } else {
           el.scrollIntoView({
@@ -651,6 +685,7 @@ export function HorizontalExperience({
         const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
         const targetY = clamped * maxScroll;
         if (lenisRef.current) {
+          isProgrammaticScrollRef.current = true;
           lenisRef.current.scrollTo(targetY, { duration: 0.9 });
         } else {
           window.scrollTo({ top: targetY, behavior: 'smooth' });
