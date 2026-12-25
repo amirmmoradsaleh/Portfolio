@@ -66,7 +66,7 @@ export const PROFILE = {
  * Only populated values are rendered in the Contact scene — zero invented links.
  */
 export const CONTACT_CONFIG: ContactConfig = {
-  email: 'amirmoradiuiux@gmail.com',
+  email: 'amirmoradsaleh72@gmail.com',
   socialLinks: [
     // Add your real profile URLs here when ready (empty hrefs remain hidden)
     { label: 'GitHub', href: '' },
