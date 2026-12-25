@@ -75,6 +75,9 @@
     overflow: hidden;
     background-color: inherit;
     box-sizing: border-box;
+    transform: translate3d(0, 0, 0);
+    backface-visibility: hidden;
+    will-change: transform;
   }
 
   :global([data-motion-mode='vertical-pinned']) .dark:not([data-pinned='true']) {

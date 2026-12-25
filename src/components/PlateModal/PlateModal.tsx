@@ -56,6 +56,7 @@ export function PlateModal({ plate, onClose, onSelectAdjacent }: PlateModalProps
   return (
     <div
       ref={backdropRef}
+      data-lenis-prevent
       className={styles.backdrop}
       role="dialog"
       aria-modal="true"
@@ -81,7 +82,7 @@ export function PlateModal({ plate, onClose, onSelectAdjacent }: PlateModalProps
         </div>
 
         <div className={styles.content}>
-          <div ref={visualColRef} className={styles.visualCol}>
+          <div ref={visualColRef} data-lenis-prevent className={styles.visualCol}>
             {plate.gallery && plate.gallery.length > 0 ? (
               plate.gallery.map((frame) => (
                 <ExhibitionImage
@@ -106,7 +107,7 @@ export function PlateModal({ plate, onClose, onSelectAdjacent }: PlateModalProps
             )}
           </div>
 
-          <div ref={metaColRef} className={styles.metaCol}>
+          <div ref={metaColRef} data-lenis-prevent className={styles.metaCol}>
             <div className={styles.headerBlock}>
               <h2 id="plate-modal-title" className="type-headline" style={{ margin: 0 }}>
                 {plate.title}

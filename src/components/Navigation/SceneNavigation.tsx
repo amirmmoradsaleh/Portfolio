@@ -133,6 +133,7 @@ export function SceneNavigation({ statementThemeOverride }: SceneNavigationProps
       {menuOpen && (
         <div
           ref={drawerRef}
+          data-lenis-prevent
           className={styles.drawerBackdrop}
           role="dialog"
           aria-modal="true"

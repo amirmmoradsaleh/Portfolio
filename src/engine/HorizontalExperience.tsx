@@ -10,6 +10,7 @@ import {
 import type { MutableRefObject, ReactNode } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import Lenis from 'lenis';
 import {
   buildMasterTimeline,
   getScrollYForScene,
@@ -25,6 +26,7 @@ import type {
 import styles from './HorizontalExperience.module.css';
 
 gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 export interface HorizontalEngineContextValue {
   scenes: SceneConfig[];
@@ -87,6 +89,7 @@ export function HorizontalExperience({
   const masterRef = useRef<ReturnType<typeof buildMasterTimeline> | null>(null);
   const stRef = useRef<ScrollTrigger | null>(null);
   const mobileTriggersRef = useRef<Map<string, ScrollTrigger>>(new Map());
+  const lenisRef = useRef<Lenis | null>(null);
 
   const localProgressRef = useRef(0);
   const localVelocityRef = useRef(0);
@@ -185,6 +188,63 @@ export function HorizontalExperience({
     };
   }, []);
 
+  // Silky momentum smoothing on mobile/tablet vertical-pinned mode synced 1:1 with GSAP ticker
+  useEffect(() => {
+    if (isReducedMotion || isHorizontalMode) {
+      if (lenisRef.current) {
+        lenisRef.current.destroy();
+        lenisRef.current = null;
+      }
+      return;
+    }
+
+    const lenis = new Lenis({
+      lerp: 0.08,
+      smoothWheel: true,
+      wheelMultiplier: 0.65,
+      syncTouch: true,
+      syncTouchLerp: 0.075,
+      touchInertiaExponent: 1.35,
+      touchMultiplier: 0.62,
+      overscroll: false,
+    });
+
+    lenisRef.current = lenis;
+
+    const onLenisScroll = (e: { scroll: number; limit: number; velocity: number }) => {
+      ScrollTrigger.update();
+      scrollProgressRef.current = e.limit > 0 ? Math.max(0, Math.min(1, e.scroll / e.limit)) : 0;
+      scrollVelocityRef.current = e.velocity / 32;
+    };
+
+    lenis.on('scroll', onLenisScroll);
+
+    const onTick = (time: number) => {
+      lenis.raf(time * 1000);
+    };
+
+    gsap.ticker.add(onTick);
+    gsap.ticker.lagSmoothing(0);
+
+    return () => {
+      gsap.ticker.remove(onTick);
+      lenis.off('scroll', onLenisScroll);
+      lenis.destroy();
+      lenisRef.current = null;
+    };
+  }, [isHorizontalMode, isReducedMotion, scrollProgressRef, scrollVelocityRef]);
+
+  // Pause Lenis background scroll while a modal overlay is open
+  useEffect(() => {
+    const lenis = lenisRef.current;
+    if (!lenis) return;
+    if (disableKeyboard) {
+      lenis.stop();
+    } else {
+      lenis.start();
+    }
+  }, [disableKeyboard]);
+
   // Build / rebuild scroll choreography for desktop horizontal OR mobile vertical pinned OR reduced motion
   useEffect(() => {
     const viewport = viewportRef.current;
@@ -254,11 +314,14 @@ export function HorizontalExperience({
 
         if (registeredList.length === 0) return;
 
-        // First pass: assign outer section heights for sticky travel before measuring triggers
+        // First pass: assign generous outer section heights for sticky travel so fast swipes never skip animations
         registeredList.forEach((scene) => {
           const pin = pinnedRef.current.get(scene.config.id);
           if (pin && pin.factor > 0) {
-            const mobileFactor = Math.max(0.7, pin.factor * 0.85);
+            const mobileFactor =
+              scene.config.id === 'entrance'
+                ? Math.max(0.75, pin.factor * 1.4)
+                : Math.min(3.5, Math.max(1.5, pin.factor * 1.25));
             const totalSvh = Math.round(100 + mobileFactor * 100);
             scene.element.dataset.pinned = 'true';
             scene.element.style.setProperty('--mobile-pin-height', `${totalSvh}svh`);
@@ -271,6 +334,7 @@ export function HorizontalExperience({
         // Force synchronous layout flush so ScrollTrigger reads final sticky heights immediately
         void track.offsetHeight;
 
+        const sceneEls = registeredList.map((s) => s.element);
         const createdTriggers: ScrollTrigger[] = [];
         const createdTimelines: gsap.core.Timeline[] = [];
         mobileTriggersRef.current.clear();
@@ -294,7 +358,8 @@ export function HorizontalExperience({
               trigger: scene.element,
               start: 'top 95%',
               end: 'top 12%',
-              scrub: 0.4,
+              scrub: true,
+              fastScrollEnd: true,
               animation: pTl,
               invalidateOnRefresh: true,
             });
@@ -303,21 +368,24 @@ export function HorizontalExperience({
 
           if (pin && pin.factor > 0) {
             const tlDur = 1000;
+            // Finish internal animation cleanly at 80% and hold completed state for the final 20%
+            const animDur = 800;
             const tl = gsap.timeline({ defaults: { ease: 'none' } });
-            pin.builder(tl, tlDur, scene.element);
+            pin.builder(tl, animDur, scene.element);
 
             if (tl.duration() < tlDur) {
               tl.to({}, { duration: tlDur - tl.duration() });
             }
             createdTimelines.push(tl);
 
-            // Scrub strictly across the outer section's sticky span (NO GSAP pin-spacer mutation!)
+            // scrub: true avoids double-lerping on top of Lenis so animations stay silky & finish before unpinning
             const st = ScrollTrigger.create({
               id: `mobile-sticky-${scene.config.id}`,
               trigger: scene.element,
               start: 'top top',
               end: 'bottom bottom',
-              scrub: 0.42,
+              scrub: true,
+              fastScrollEnd: true,
               animation: tl,
               invalidateOnRefresh: true,
               onToggle: (self) => {
@@ -335,17 +403,18 @@ export function HorizontalExperience({
           }
         });
 
-        let lastScrollY = window.scrollY;
-        const handleVerticalProgress = () => {
-          const maxScroll = Math.max(
-            1,
-            document.documentElement.scrollHeight - window.innerHeight
-          );
-          scrollProgressRef.current = Math.max(0, Math.min(1, window.scrollY / maxScroll));
-          scrollVelocityRef.current = (window.scrollY - lastScrollY) / 140;
-          lastScrollY = window.scrollY;
+        let cachedMaxScroll = Math.max(
+          1,
+          document.documentElement.scrollHeight - window.innerHeight
+        );
+        let activeRaf = 0;
 
-          // Update active scene for non-pinned scenes too
+        const updateActiveScene = () => {
+          activeRaf = 0;
+          if (!lenisRef.current) {
+            scrollProgressRef.current = Math.max(0, Math.min(1, window.scrollY / cachedMaxScroll));
+          }
+
           let foundActivePin = false;
           for (const [id, st] of mobileTriggersRef.current.entries()) {
             if (st.isActive) {
@@ -358,7 +427,6 @@ export function HorizontalExperience({
           }
           if (!foundActivePin) {
             const midY = window.innerHeight * 0.38;
-            const sceneEls = Array.from(track.querySelectorAll<HTMLElement>('[data-scene-id]'));
             for (const el of sceneEls) {
               const rect = el.getBoundingClientRect();
               if (rect.top <= midY && rect.bottom >= midY) {
@@ -372,19 +440,29 @@ export function HorizontalExperience({
           }
         };
 
-        const velocityDecay = window.setInterval(() => {
-          scrollVelocityRef.current *= 0.86;
-          if (Math.abs(scrollVelocityRef.current) < 0.002) {
-            scrollVelocityRef.current = 0;
+        const handleVerticalProgress = () => {
+          if (!activeRaf) {
+            activeRaf = requestAnimationFrame(updateActiveScene);
           }
-        }, 40);
+        };
 
+        const handleRefresh = () => {
+          cachedMaxScroll = Math.max(
+            1,
+            document.documentElement.scrollHeight - window.innerHeight
+          );
+          lenisRef.current?.resize();
+        };
+
+        ScrollTrigger.addEventListener('refresh', handleRefresh);
         window.addEventListener('scroll', handleVerticalProgress, { passive: true });
         ScrollTrigger.refresh();
-        handleVerticalProgress();
+        handleRefresh();
+        updateActiveScene();
 
         teardownMobile = () => {
-          window.clearInterval(velocityDecay);
+          if (activeRaf) cancelAnimationFrame(activeRaf);
+          ScrollTrigger.removeEventListener('refresh', handleRefresh);
           window.removeEventListener('scroll', handleVerticalProgress);
           createdTriggers.forEach((st) => st.kill());
           createdTimelines.forEach((tl) => tl.kill());
@@ -538,17 +616,25 @@ export function HorizontalExperience({
       if (!isHorizontalMode && !isReducedMotion && mobileSt) {
         const clamped = Math.max(0, Math.min(1, pinSubProgress));
         const targetY = mobileSt.start + clamped * (mobileSt.end - mobileSt.start);
-        window.scrollTo({ top: targetY, behavior: 'smooth' });
+        if (lenisRef.current) {
+          lenisRef.current.scrollTo(targetY, { duration: 1.05 });
+        } else {
+          window.scrollTo({ top: targetY, behavior: 'smooth' });
+        }
         return;
       }
 
       // Linear fallback scroll
       const el = trackRef.current?.querySelector<HTMLElement>(`[data-scene-id="${sceneId}"]`);
       if (el) {
-        el.scrollIntoView({
-          behavior: isReducedMotion ? 'auto' : 'smooth',
-          block: 'start',
-        });
+        if (lenisRef.current && !isReducedMotion) {
+          lenisRef.current.scrollTo(el, { duration: 1.05 });
+        } else {
+          el.scrollIntoView({
+            behavior: isReducedMotion ? 'auto' : 'smooth',
+            block: 'start',
+          });
+        }
       }
     },
     [isHorizontalMode, isReducedMotion]
@@ -563,7 +649,12 @@ export function HorizontalExperience({
         window.scrollTo({ top: targetY, behavior: 'smooth' });
       } else {
         const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-        window.scrollTo({ top: clamped * maxScroll, behavior: 'smooth' });
+        const targetY = clamped * maxScroll;
+        if (lenisRef.current) {
+          lenisRef.current.scrollTo(targetY, { duration: 0.9 });
+        } else {
+          window.scrollTo({ top: targetY, behavior: 'smooth' });
+        }
       }
     },
     [isHorizontalMode]
