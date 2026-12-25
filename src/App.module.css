@@ -1,0 +1,54 @@
+.appRoot {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  background-color: var(--color-obsidian);
+  color: var(--color-parchment);
+}
+
+.introOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-intro);
+  background-color: var(--color-obsidian);
+  color: var(--color-parchment);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  pointer-events: none;
+}
+
+.introCaption {
+  color: var(--color-muted);
+  letter-spacing: 0.14em;
+}
+
+.pinViewport {
+  position: relative;
+  z-index: var(--z-content);
+  width: 100%;
+  overflow-x: hidden;
+}
+
+.horizontalTrack {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  width: max-content;
+  will-change: transform;
+}
+
+@media (max-width: 1023px) {
+  .pinViewport {
+    overflow: visible;
+  }
+
+  .horizontalTrack {
+    flex-direction: column;
+    width: 100%;
+    transform: none !important;
+  }
+}

@@ -1,0 +1,150 @@
+.room {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: stretch;
+  gap: clamp(2.5rem, 5vw, 5.5rem);
+  padding: var(--room-pad-top) var(--room-pad-x) var(--room-pad-bottom);
+  box-sizing: border-box;
+}
+
+.introCol {
+  width: min(360px, 28vw);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.galleryNote {
+  border-top: 1px solid var(--rule-dark);
+  padding-top: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  color: var(--color-muted);
+}
+
+.platesTrack {
+  display: flex;
+  align-items: stretch;
+  align-self: center;
+  gap: clamp(2.25rem, 4vw, 4rem);
+  flex: 1;
+}
+
+.plateCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: inherit;
+  text-align: start;
+  flex-shrink: 0;
+  width: clamp(360px, 32vw, 500px);
+}
+
+.plateCard:hover :global(img) {
+  transform: scale(1.035);
+}
+
+.plateFrame {
+  border: 1px solid var(--rule-dark);
+  transition: border-color var(--duration-mid) var(--ease-expo);
+}
+
+.plateCard:hover .plateFrame {
+  border-color: var(--color-accent);
+}
+
+.plateMeta {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--rule-dark);
+}
+
+.plateMetaTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  color: var(--color-muted);
+}
+
+.plateMetaBottom {
+  margin-top: auto;
+  padding-top: var(--space-3);
+  align-items: center;
+}
+
+.plateTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 1.7vw, 1.75rem);
+  font-weight: 500;
+  line-height: 1.18;
+  color: var(--color-parchment);
+  transition: color var(--duration-fast) var(--ease-expo);
+}
+
+.plateCard:hover .plateTitle {
+  color: var(--color-accent);
+}
+
+.plateSubtitle {
+  margin: 0;
+  color: var(--color-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.viewAction {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--color-accent);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  letter-spacing: 0.06em;
+  margin-top: var(--space-1);
+}
+
+@media (max-width: 1023px) {
+  .room {
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    flex-direction: column;
+    gap: var(--space-12);
+    padding: calc(var(--header-height) + 2rem) var(--room-pad-x) var(--space-16);
+    background-color: var(--color-obsidian);
+    border-right: none;
+    border-bottom: 1px solid var(--rule-dark);
+  }
+
+  .introCol {
+    width: 100%;
+    gap: var(--space-6);
+  }
+
+  .platesTrack {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-12);
+  }
+
+  .plateCard {
+    width: 100%;
+    margin: 0;
+    align-self: stretch;
+  }
+}

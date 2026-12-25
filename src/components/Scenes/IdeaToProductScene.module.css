@@ -1,0 +1,251 @@
+.room {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.16fr);
+  grid-template-rows: 1fr auto;
+  gap: var(--space-8) clamp(2rem, 5vw, 5.5rem);
+  padding: var(--room-pad-top) var(--room-pad-x) var(--room-pad-bottom);
+  box-sizing: border-box;
+  color: var(--color-obsidian);
+}
+
+.narrativeCol {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-6);
+  position: relative;
+}
+
+.kickerRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  color: #5e5444;
+}
+
+.kickerRule {
+  width: 30px;
+  height: 1px;
+  background-color: var(--color-obsidian);
+  flex-shrink: 0;
+}
+
+.stageTextStack {
+  position: relative;
+  min-height: clamp(190px, 28vh, 260px);
+}
+
+.stageTextItem {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-3);
+  will-change: transform, opacity;
+}
+
+.stageMeta {
+  color: #6b5e49;
+}
+
+.stageHeading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.15rem, 3.8vw, 3.5rem);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.024em;
+  color: var(--color-obsidian);
+  text-wrap: balance;
+}
+
+.stageSub {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: clamp(1rem, 1.15vw, 1.125rem);
+  line-height: 1.55;
+  color: #3f3e3a;
+  max-width: 40ch;
+}
+
+.finalEm {
+  font-style: italic;
+  color: #6b5e49;
+}
+
+.visualCol {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.canvasBox {
+  width: 100%;
+  max-width: 640px;
+  aspect-ratio: 560 / 440;
+  border: 1px solid var(--rule-light);
+  background-color: #e7e4dc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(0.5rem, 1.8vw, 1.25rem);
+  box-sizing: border-box;
+}
+
+.stageSvg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.rail {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--rule-light);
+}
+
+.railBtn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  border: none;
+  background: transparent;
+  padding: 0.35rem 0 0;
+  text-align: start;
+  color: #696863;
+  cursor: pointer;
+}
+
+.railBtn:hover {
+  color: var(--color-obsidian);
+}
+
+.railBar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -17px;
+  height: 2px;
+  background-color: var(--color-obsidian);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+@media (max-width: 1023px) {
+  :global([data-motion-mode='vertical-pinned']) .room {
+    height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.7rem;
+    padding: calc(var(--header-height) + 0.9rem) var(--room-pad-x) 1.05rem;
+  }
+
+  :global([data-motion-mode='vertical-pinned']) .narrativeCol {
+    flex: 0 0 auto;
+    gap: 0.45rem;
+    justify-content: flex-start;
+  }
+
+  :global([data-motion-mode='vertical-pinned']) .stageTextStack {
+    min-height: 92px;
+  }
+
+  :global([data-motion-mode='vertical-pinned']) .stageTextItem {
+    justify-content: flex-start;
+    gap: 0.28rem;
+  }
+
+  :global([data-motion-mode='vertical-pinned']) .stageHeading {
+    font-size: clamp(1.38rem, 5.6vw, 2.1rem);
+    line-height: 1.08;
+  }
+
+  :global([data-motion-mode='vertical-pinned']) .stageSub {
+    font-size: 0.84rem;
+    line-height: 1.4;
+  }
+
+  :global([data-motion-mode='vertical-pinned']) .visualCol {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  :global([data-motion-mode='vertical-pinned']) .canvasBox {
+    width: auto;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    aspect-ratio: 560 / 440;
+    padding: 0.45rem;
+  }
+
+  :global([data-motion-mode='vertical-pinned']) .rail {
+    flex: 0 0 auto;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem 0.75rem;
+    padding-top: 0.45rem;
+  }
+
+  :global([data-motion-mode='vertical-pinned']) .railBtn {
+    min-width: 0;
+    padding: 0.25rem 0 0.45rem;
+    border-bottom: 1px solid var(--rule-light);
+  }
+
+  :global([data-motion-mode='vertical-pinned']) .railBar {
+    top: auto;
+    bottom: 0;
+    height: 2px;
+  }
+
+  :global([data-motion-mode='vertical-pinned']) .railBtn .type-meta {
+    font-size: 0.66rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  :global([data-motion-mode='reduced']) .room {
+    height: auto;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+    gap: var(--space-8);
+    padding: var(--space-20) var(--room-pad-x);
+  }
+
+  :global([data-motion-mode='reduced']) .stageTextStack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    min-height: 0;
+  }
+
+  :global([data-motion-mode='reduced']) .stageTextItem {
+    position: relative;
+    opacity: 1 !important;
+    transform: none !important;
+    padding-bottom: var(--space-4);
+    border-bottom: 1px solid var(--rule-light);
+  }
+
+  :global([data-motion-mode='reduced']) .stageTextItem:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  :global([data-motion-mode='reduced']) .rail {
+    display: none;
+  }
+}

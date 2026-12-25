@@ -1,0 +1,39 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.indexRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.rule {
+  width: 28px;
+  height: 1px;
+  background-color: var(--color-accent);
+  flex-shrink: 0;
+}
+
+.indexText {
+  color: var(--color-muted);
+}
+
+.indexTextLight {
+  color: var(--color-muted-dark);
+}
+
+.title {
+  margin: 0;
+}
+
+.lead {
+  margin: var(--space-1) 0 0;
+  color: var(--color-muted);
+}
+
+.leadLight {
+  color: #464642;
+}

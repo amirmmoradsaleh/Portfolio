@@ -1,0 +1,44 @@
+.viewport {
+  position: relative;
+  z-index: var(--z-content);
+  width: 100%;
+  overflow-x: clip;
+}
+
+.track {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  width: max-content;
+  will-change: transform;
+}
+
+/* Vertical stacked layout (mobile/tablet pinned scroll OR reduced motion) */
+.linearMode .viewport {
+  overflow-x: clip;
+}
+
+.linearMode .track {
+  flex-direction: column;
+  width: 100%;
+  transform: none !important;
+  will-change: auto;
+}
+
+.reducedMode .viewport {
+  overflow: visible;
+}
+
+@media (max-width: 1023px) {
+  .viewport {
+    overflow-x: clip;
+  }
+
+  .track {
+    flex-direction: column;
+    width: 100%;
+    transform: none !important;
+    will-change: auto;
+  }
+}

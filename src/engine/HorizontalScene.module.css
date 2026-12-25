@@ -1,0 +1,96 @@
+.scene {
+  position: relative;
+  height: 100vh;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+.full {
+  width: 100vw;
+  min-width: 100vw;
+}
+
+.extended {
+  width: 112vw;
+  min-width: 112vw;
+}
+
+.wide {
+  width: max-content;
+  min-width: 152vw;
+}
+
+.dark {
+  background-color: transparent;
+  color: var(--color-parchment);
+  border-right: 1px solid var(--rule-dark);
+}
+
+.darkOpaque {
+  background-color: var(--color-obsidian);
+  color: var(--color-parchment);
+  border-right: 1px solid var(--rule-dark);
+}
+
+.light {
+  background-color: var(--color-parchment);
+  color: var(--color-obsidian);
+  border-right: 1px solid var(--rule-light);
+}
+
+.last {
+  border-right: none;
+}
+
+@media (max-width: 1023px) {
+  .scene,
+  .full,
+  .extended,
+  .wide {
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    border-right: none;
+  }
+
+  /* Native CSS sticky pinning container: outer section holds exact scroll travel,
+     inner room sticks cleanly at top: 0 with zero DOM mutation or overlap */
+  :global([data-motion-mode='vertical-pinned']) .scene[data-pinned='true'] {
+    height: var(--mobile-pin-height, 220svh);
+    min-height: 100svh;
+    overflow: visible;
+    background-color: var(--color-obsidian);
+  }
+
+  :global([data-motion-mode='vertical-pinned']) .light[data-pinned='true'] {
+    background-color: var(--color-parchment);
+  }
+
+  :global([data-motion-mode='vertical-pinned']) .scene[data-pinned='true'] > * {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    min-height: 100svh;
+    max-height: 100svh;
+    overflow: hidden;
+    background-color: inherit;
+    box-sizing: border-box;
+  }
+
+  :global([data-motion-mode='vertical-pinned']) .dark:not([data-pinned='true']) {
+    background-color: var(--color-obsidian);
+  }
+
+  .dark,
+  .darkOpaque {
+    border-bottom: 1px solid var(--rule-dark);
+  }
+
+  .light {
+    border-bottom: 1px solid var(--rule-light);
+  }
+
+  .last {
+    border-bottom: none;
+  }
+}

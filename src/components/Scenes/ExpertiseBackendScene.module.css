@@ -1,0 +1,209 @@
+.room {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-8);
+  padding: var(--room-pad-top) var(--room-pad-x) var(--room-pad-bottom);
+  box-sizing: border-box;
+}
+
+.topRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
+  gap: var(--space-8);
+  align-items: end;
+}
+
+.kickerRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  color: var(--color-muted);
+  margin-bottom: var(--space-4);
+}
+
+.kickerRule {
+  width: 30px;
+  height: 1px;
+  background-color: var(--color-accent);
+  flex-shrink: 0;
+}
+
+.heading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 4.6vw, 4.4rem);
+  font-weight: 400;
+  line-height: 0.96;
+  letter-spacing: -0.026em;
+  color: var(--color-parchment);
+  text-wrap: balance;
+}
+
+.headingEm {
+  font-style: italic;
+  color: var(--color-accent);
+}
+
+.lead {
+  margin: 0;
+  color: #c5c3bc;
+  max-width: 50ch;
+  justify-self: end;
+}
+
+.architectureWrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-top: 1px solid var(--rule-dark);
+  border-bottom: 1px solid var(--rule-dark);
+  padding: clamp(1rem, 2.5vh, 2rem) 0;
+}
+
+.archSvg {
+  width: 100%;
+  height: auto;
+  max-height: 360px;
+  overflow: visible;
+}
+
+.flowRail {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.flowBtn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: transparent;
+  border: none;
+  padding: 0.5rem 0 0;
+  text-align: start;
+  color: var(--color-muted);
+  cursor: pointer;
+}
+
+.flowBtn:hover {
+  color: var(--color-parchment);
+}
+
+.flowBar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1.5px;
+  background-color: var(--color-accent);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+@media (max-width: 1023px) {
+  .room {
+    height: auto;
+    padding: var(--space-20) var(--room-pad-x);
+  }
+
+  .topRow {
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+  }
+
+  .lead {
+    justify-self: start;
+  }
+
+  .flowRail {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-6);
+  }
+
+  :global([data-motion-mode='vertical-pinned']) .room {
+    height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: calc(var(--header-height) + 0.9rem) var(--room-pad-x) 1.1rem;
+  }
+
+  :global([data-motion-mode='vertical-pinned']) .topRow {
+    flex: 0 0 auto;
+    gap: 0.5rem;
+  }
+
+  :global([data-motion-mode='vertical-pinned']) .kickerRow {
+    margin-bottom: 0.35rem;
+  }
+
+  :global([data-motion-mode='vertical-pinned']) .heading {
+    font-size: clamp(1.75rem, 7vw, 2.6rem);
+    line-height: 1.02;
+  }
+
+  :global([data-motion-mode='vertical-pinned']) .lead {
+    font-size: 0.84rem;
+    line-height: 1.44;
+  }
+
+  .architectureWrap {
+    align-items: center;
+    padding: 0.75rem 0;
+  }
+
+  .archSvg {
+    width: 100%;
+    max-width: 390px;
+    max-height: none;
+  }
+
+  :global([data-motion-mode='vertical-pinned']) .architectureWrap {
+    flex: 1 1 auto;
+    min-height: 0;
+    align-items: center;
+    padding: 0.5rem 0;
+    overflow: hidden;
+  }
+
+  :global([data-motion-mode='vertical-pinned']) .archSvg {
+    width: auto;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    aspect-ratio: 340 / 380;
+    display: block;
+    overflow: hidden;
+  }
+
+  :global([data-motion-mode='vertical-pinned']) .flowRail {
+    flex: 0 0 auto;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.55rem 0.75rem;
+  }
+
+  :global([data-motion-mode='vertical-pinned']) .flowBtn {
+    min-width: 0;
+    padding-top: 0.4rem;
+    gap: 2px;
+  }
+
+  :global([data-motion-mode='vertical-pinned']) .flowBtn .type-mono-index:last-child {
+    display: none;
+  }
+
+  :global([data-motion-mode='vertical-pinned']) .flowBtn .type-meta {
+    font-size: 0.65rem;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}

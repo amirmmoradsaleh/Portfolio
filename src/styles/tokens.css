@@ -1,0 +1,82 @@
+/* Design Tokens — Architectural Exhibition Palette & System Scale */
+
+:root {
+  /* Core Palette */
+  --color-obsidian: #0c0c0c;
+  --color-obsidian-elevated: #141413;
+  --color-obsidian-soft: #1c1c1a;
+  --color-parchment: #f1f0eb;
+  --color-parchment-elevated: #e7e5de;
+  --color-accent: #b8a68b;
+  --color-accent-dim: #8c7b63;
+  --color-muted: #8a8a85;
+  --color-muted-dark: #5c5c58;
+
+  /* Structural Hairlines */
+  --rule-dark: rgba(241, 240, 235, 0.14);
+  --rule-dark-strong: rgba(241, 240, 235, 0.28);
+  --rule-light: rgba(12, 12, 12, 0.14);
+  --rule-light-strong: rgba(12, 12, 12, 0.3);
+  --rule-accent: rgba(184, 166, 139, 0.42);
+
+  /* Typography Families (2+1 Rule) */
+  --font-display: 'Inter', 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: 'Manrope', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Modular Type Scale */
+  --text-monumental: clamp(3rem, 6.2vw, 6.75rem);
+  --text-display: clamp(2.25rem, 4.2vw, 4.5rem);
+  --text-headline: clamp(1.75rem, 2.8vw, 2.75rem);
+  --text-title: clamp(1.25rem, 1.8vw, 1.75rem);
+  --text-body-lg: clamp(1.05rem, 1.15vw, 1.2rem);
+  --text-body: 0.9375rem;
+  --text-meta: 0.78125rem;
+  --text-micro: 0.6875rem;
+
+  /* Spatial System */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
+  --space-32: 8rem;
+
+  /* Layout Dimensions */
+  --header-height: 76px;
+  --ruler-height: 0px;
+  --room-pad-x: clamp(1.5rem, 5vw, 5.5rem);
+  --room-pad-top: calc(var(--header-height) + clamp(1.5rem, 3vh, 3rem));
+  --room-pad-bottom: clamp(2rem, 4.5vh, 3.75rem);
+
+  /* Radii (Architectural Sharpness) */
+  --radius-none: 0px;
+  --radius-subtle: 2px;
+
+  /* Motion Choreography */
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 160ms;
+  --duration-mid: 380ms;
+  --duration-slow: 720ms;
+
+  /* Stacking Layers */
+  --z-webgl: 0;
+  --z-content: 10;
+  --z-header: 40;
+  --z-ruler: 45;
+  --z-modal: 70;
+  --z-intro: 90;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --header-height: 62px;
+    --room-pad-x: clamp(1rem, 4.5vw, 1.5rem);
+  }
+}
